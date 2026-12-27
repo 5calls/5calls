@@ -2,6 +2,7 @@ import fetch from "node-fetch";
 import fs from "fs";
 import fsExtra from "fs-extra";
 import stateNameFromAbbr from "../src/utils/stateNames";
+import { RetiredIssue, retiredContent, retiredIssuesToPublish } from "./retired";
 
 // yarn run ts-node -O '{"module": "commonjs"}' scripts/build-content.ts
 
@@ -34,6 +35,9 @@ interface PublishedIssues {
   stateIssues: Record<string, Issue[]>;
 }
 
+// point this at a local api to build the site from it
+const API_URL = process.env.FIVECALLS_API_URL || "https://api.5calls.org/v1";
+
 const buildContent = async () => {
   const contentDirectory = `${__dirname}/../../content/issue/`;
   fsExtra.emptyDirSync(contentDirectory);
@@ -42,14 +46,25 @@ const buildContent = async () => {
   const stateContentBaseDirectory = `${__dirname}/../../content/state/`;
   fsExtra.emptyDirSync(stateContentBaseDirectory);
 
-  fetch(`https://api.5calls.org/v1/issuesForPublishing`)
+  const retiredDirectory = `${__dirname}/../../content/retired/`;
+  fsExtra.emptyDirSync(retiredDirectory);
+
+  fetch(`${API_URL}/issuesForPublishing`)
     .then((res) => res.json())
-    .then((data) => {
+    .then(async (data) => {
       const published = data as PublishedIssues;
       console.log(`building content for ${published.issues.length} issues`);
       published.issues.forEach((issue, index) => {
         fs.writeFileSync(`${contentDirectory}${issue.slug}.md`, postContentFromIssue(issue, index));
         fs.writeFileSync(`${doneDirectory}${issue.slug}.md`, doneContentFromIssue(issue));
+      });
+
+      const retired = retiredIssuesToPublish(await fetchRetiredIssues(), published.issues);
+      console.log(`building content for ${retired.length} retired issues`);
+      // the pages are published under /issue/, so there's no /retired/ page to list them
+      fs.writeFileSync(`${retiredDirectory}_index.md`, "---\nbuild:\n  render: never\n  list: never\n---\n");
+      retired.forEach((issue) => {
+        fs.writeFileSync(`${retiredDirectory}${issue.slug}.md`, retiredContent(issue));
       });
 
       console.log("building content for state issues:");
@@ -86,6 +101,15 @@ Issues specific to ${stateName} that aren't included in our main priority list.
       console.error(`couldn't fetch issues: ${error}`);
       throw new Error("error getting issues");
     });
+};
+
+const fetchRetiredIssues = async (): Promise<RetiredIssue[]> => {
+  const response = await fetch(`${API_URL}/issues/retired`);
+  if (!response.ok) {
+    // fail the build, publishing without these would take their pages down
+    throw new Error(`got status ${response.status} for retired issues`);
+  }
+  return (await response.json()) as RetiredIssue[];
 };
 
 const postContentFromIssue = (issue: Issue, index: number): string => {

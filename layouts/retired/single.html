@@ -1,0 +1,18 @@
+{{ define "bodyclass" }}issue archive{{ end }} {{ define "main" }}
+<div class="content">
+  <div class="g">
+    {{ partial "sidebar.html" . }}
+    <div class="issue-wrapper">
+      <div class="issue-content">
+        <h1>{{ .Title }}</h1>
+        <h4 class="archive-note">
+          <i class="fas fa-exclamation-circle"></i>We stopped calling on this topic in {{ dateFormat "January 2006" .Params.retired }}.
+          We've kept this copy to remember the topics you've called on, but it's no longer callable and may be out of date. Head
+          <a href="/">back to the front page</a> to see current topics to call on.
+        </h4>
+        {{ .Content }}
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

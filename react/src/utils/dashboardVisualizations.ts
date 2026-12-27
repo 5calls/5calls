@@ -290,8 +290,7 @@ const drawTopFiveIssues = (
     );
   rowDetails.append('div').html((d: IssueCountData) => {
     if (d.archived) {
-      // TODO: Add a link to the archive when possible.
-      return 'This call is no longer active.';
+      return `This call is no longer active. <a href="/issue/${d.slug}/">Read about it</a>`;
     } else {
       return `<a href="/issue/${d.slug}">Make this call</a>`;
     }
