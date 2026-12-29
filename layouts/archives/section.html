@@ -3,14 +3,15 @@
   <div class="g">
     {{ partial "sidebar.html" . }}
     <div class="archive-wrapper">
-      <h1>Archived topics from a previous session of Congress</h1>
+      <h1>Archived topics</h1>
       <h4 class="archive-note">
-        <i class="fas fa-exclamation-circle"></i>This content is archived and is no longer callable, we've provided this
-        copy to remember the topics that you've called on during prevous Congressional sessions. Head
+        <i class="fas fa-exclamation-circle"></i>These topics are archived and no longer callable, we've kept this
+        copy to remember the topics that you've called on in this and previous sessions of Congress. Head
         <a href="/">back to the front page</a> to see current topics to call on.
       </h4>
       <div class="archive__grid">
-        {{ range .Pages.GroupByDate "January 2006" }}
+        {{ $retired := where .Site.RegularPages "Type" "retired" }}
+        {{ range (.Pages | union $retired).GroupByDate "January 2006" }}
         <h3 class="archive__page-title">{{ .Key }}</h3>
         <ul>
           {{ range .Pages }}

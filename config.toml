@@ -10,3 +10,4 @@ title = "5 Calls"
 [permalinks]
   done = "/issue/:contentbasename/done/"
   issue = "/issue/:contentbasename/"
+  retired = "/issue/:contentbasename/"

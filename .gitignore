@@ -11,6 +11,7 @@ react/node_modules/
 react/coverage/
 content/issue/*
 content/done/
+content/retired/
 content/state/
 react/final/
 static/js/*.js.map

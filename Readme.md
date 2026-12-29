@@ -41,4 +41,6 @@ New versions are deployed to netlify automatically from `main`
 
 The content archives are not updated each build but with a separate `yarn build-archives` command. This content is then committed to the repo, unlike the active content.
 
-Right now this only includes content from previous Congressional sessions, ideally we should update this with content from the current session as soon as it's no longer callable.
+This covers the 116th to 118th Congresses. Topics deleted since then keep a read-only page at the same `/issue/<slug>/` URL. `yarn build-content` fetches those on every build, so they aren't committed.
+
+To build the site from a local API, set `FIVECALLS_API_URL`, e.g. `FIVECALLS_API_URL=http://localhost:8080/v1 yarn build-content`.
