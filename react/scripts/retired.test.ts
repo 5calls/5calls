@@ -46,5 +46,14 @@ describe('retiredContent', () => {
     expect(content).toContain('retired: 2025-03-01T00:00:00Z');
     expect(content).toContain('Why it matters');
     expect(content).not.toContain('script');
+    expect(content).toContain('hidden: false');
+  });
+
+  it('marks hidden issues so the archives can leave them out', () => {
+    const content = retiredContent({
+      ...issue(7, 'x', '2025-03-01T00:00:00Z'),
+      hidden: true
+    });
+    expect(content).toContain('hidden: true');
   });
 });

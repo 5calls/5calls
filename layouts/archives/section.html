@@ -10,7 +10,7 @@
         <a href="/">back to the front page</a> to see current topics to call on.
       </h4>
       <div class="archive__grid">
-        {{ $retired := where .Site.RegularPages "Type" "retired" }}
+        {{ $retired := where (where .Site.RegularPages "Type" "retired") "Params.hidden" false }}
         {{ range (.Pages | union $retired).GroupByDate "January 2006" }}
         <h3 class="archive__page-title">{{ .Key }}</h3>
         <ul>

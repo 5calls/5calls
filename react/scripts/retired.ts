@@ -6,6 +6,7 @@ export interface RetiredIssue {
   name: string;
   reason: string;
   slug: string;
+  hidden?: boolean; // has a page, but isn't in the archives list
   createdAt: string;
   deletedAt: string;
 }
@@ -37,6 +38,7 @@ title: ${JSON.stringify(issue.name)}
 date: ${issue.createdAt}
 retired: ${issue.deletedAt}
 issueId: ${issue.id}
+hidden: ${issue.hidden ? "true" : "false"}
 ---
 ${issue.reason}
 `;
